@@ -48,6 +48,10 @@ type WorkoutContextType = {
   completedWorkouts: CompletedWorkout[];
   addWorkout: (workout: Omit<Workout, "id">) => void;
   deleteWorkout: (workoutId: number) => void;
+  updateWorkout: (
+    workoutId: number,
+    updates: Partial<Pick<Workout, "name" | "day" | "duration" | "time" | "icon">>
+  ) => void;
   addExerciseToWorkout: (
     workoutId: number,
     exercise: Exercise
@@ -203,6 +207,19 @@ export function WorkoutProvider({
         exercises: workout.exerciseList?.length ?? 0,
       },
     ]);
+  }
+
+  function updateWorkout(
+    workoutId: number,
+    updates: Partial<Pick<Workout, "name" | "day" | "duration" | "time" | "icon">>
+  ) {
+    setWorkouts((previous) =>
+      previous.map((workout) =>
+        workout.id === workoutId
+          ? { ...workout, ...updates }
+          : workout
+      )
+    );
   }
 
   function deleteWorkout(workoutId: number) {
@@ -373,6 +390,7 @@ export function WorkoutProvider({
         completedWorkouts,
         addWorkout,
         deleteWorkout,
+        updateWorkout,
         addExerciseToWorkout,
         removeExerciseFromWorkout,
         completeWorkout,
@@ -394,3 +412,4 @@ export function useWorkouts() {
 
   return context;
 }
+

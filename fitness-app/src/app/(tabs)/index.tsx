@@ -2,9 +2,53 @@ import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
+import { useWorkouts } from "../../context/WorkoutContext";
 
 export default function Home() {
   const router = useRouter();
+  const { workouts, completedWorkouts, isWorkoutCompleted } = useWorkouts();
+
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const today = new Date();
+  const todayIndex = today.getDay();
+  const todayName = days[todayIndex];
+
+  const todaysWorkout = workouts.find(
+    (workout) => workout.day === todayName &&
+      !isWorkoutCompleted(workout.id)
+  ) ?? workouts.find(
+    (workout) => workout.day === todayName
+  );
+
+  const upcomingWorkout = [...workouts]
+    .filter((workout) => workout.day !== todayName)
+    .sort((a, b) => {
+      const distanceA = (days.indexOf(a.day) - todayIndex + 7) % 7;
+      const distanceB = (days.indexOf(b.day) - todayIndex + 7) % 7;
+      return distanceA - distanceB;
+    })[0];
+
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((todayIndex + 6) % 7));
+
+  function formatDate(date: Date) {
+    return `${date.getFullYear()}-${String(
+      date.getMonth() + 1
+    ).padStart(2, "0")}-${String(
+      date.getDate()
+    ).padStart(2, "0")}`;
+  }
+
+  const weeklyWorkouts = completedWorkouts.filter(
+    (workout) =>
+      workout.date >= formatDate(monday) &&
+      workout.date <= formatDate(today)
+  );
+
+  const totalMinutes = weeklyWorkouts.reduce(
+    (total, workout) => total + workout.minutes,
+    0
+  );
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
@@ -25,18 +69,18 @@ export default function Home() {
         <View style={styles.workoutCard}>
           <View style={styles.cardHeader}>
             <Text style={styles.sectionTitle}>Today's Workout</Text>
-            <Text style={styles.smallText}>5:00 PM</Text>
+            <Text style={styles.smallText}>{todaysWorkout?.time ?? ""}</Text>
           </View>
 
           <View style={styles.workoutRow}>
             <View style={styles.workoutIcon}>
-              <Ionicons name="barbell-outline" size={38} color="#2455DE" />
+              <Ionicons name={todaysWorkout?.icon ?? "barbell-outline"} size={38} color="#2455DE" />
             </View>
 
             <View style={styles.workoutInfo}>
-              <Text style={styles.workoutTitle}>Upper Body</Text>
-              <Text style={styles.smallText}>Strength training</Text>
-              <Text style={styles.smallText}>4 exercises · 45 min</Text>
+              <Text style={styles.workoutTitle}>{todaysWorkout?.name ?? "No workout scheduled"}</Text>
+              <Text style={styles.smallText}>{todaysWorkout ? (isWorkoutCompleted(todaysWorkout.id) ? "Completed" : "Scheduled workout") : "Enjoy your rest day!"}</Text>
+              <Text style={styles.smallText}>{todaysWorkout ? `${todaysWorkout.exercises} exercises - ${todaysWorkout.duration}` : ""}</Text>
             </View>
           </View>
 
@@ -45,7 +89,7 @@ export default function Home() {
             onPress={() => router.push("/plan")}
           >
             <Ionicons name="play-outline" size={20} color="white" />
-            <Text style={styles.buttonText}>Start Workout</Text>
+            <Text style={styles.buttonText}>{todaysWorkout && !isWorkoutCompleted(todaysWorkout.id) ? "Start Workout" : "View Plan"}</Text>
           </Pressable>
         </View>
 
@@ -57,7 +101,7 @@ export default function Home() {
               <Ionicons name="calendar-outline" size={22} color="#2455DE" />
             </View>
 
-            <Text style={styles.progressNumber}>3</Text>
+            <Text style={styles.progressNumber}>{weeklyWorkouts.length}</Text>
             <Text style={styles.smallText}>Workouts this week</Text>
           </View>
 
@@ -66,7 +110,7 @@ export default function Home() {
               <Ionicons name="time-outline" size={22} color="#2455DE" />
             </View>
 
-            <Text style={styles.progressNumber}>135</Text>
+            <Text style={styles.progressNumber}>{totalMinutes}</Text>
             <Text style={styles.smallText}>Minutes exercised</Text>
           </View>
         </View>
@@ -84,12 +128,12 @@ export default function Home() {
           onPress={() => router.push("/plan")}
         >
           <View style={styles.smallIcon}>
-            <Ionicons name="bicycle-outline" size={26} color="#2455DE" />
+            <Ionicons name={upcomingWorkout?.icon ?? "calendar-outline"} size={26} color="#2455DE" />
           </View>
 
           <View style={styles.workoutInfo}>
-            <Text style={styles.workoutTitle}>Cardio</Text>
-            <Text style={styles.smallText}>Thursday · 5:00 PM</Text>
+            <Text style={styles.workoutTitle}>{upcomingWorkout?.name ?? "No upcoming workout"}</Text>
+            <Text style={styles.smallText}>{upcomingWorkout ? `${upcomingWorkout.day} - ${upcomingWorkout.time}` : "Add a workout to your plan"}</Text>
           </View>
 
           <Ionicons name="chevron-forward" size={22} color="#2455DE" />

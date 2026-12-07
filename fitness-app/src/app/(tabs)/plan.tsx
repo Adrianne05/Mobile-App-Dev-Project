@@ -19,7 +19,14 @@ const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export default function Plan() {
   const router = useRouter();
 
-  const { workouts, removeExerciseFromWorkout, deleteWorkout } = useWorkouts();
+  const {
+    workouts,
+    removeExerciseFromWorkout,
+    deleteWorkout,
+    completeWorkout,
+    undoWorkoutCompletion,
+    isWorkoutCompleted,
+  } = useWorkouts();
 
   const [selectedDay, setSelectedDay] = useState("All");
   const [reminders, setReminders] = useState(false);
@@ -266,6 +273,59 @@ export default function Plan() {
 
                   <Text style={styles.addExerciseText}>
                     Browse Exercises
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={{
+                    backgroundColor: isWorkoutCompleted(workout.id)
+                      ? "#DCFCE7"
+                      : "#2455DE",
+                    padding: 12,
+                    borderRadius: 10,
+                    marginTop: 10,
+                    alignItems: "center",
+                  }}
+                  onPress={() => {
+                    if (isWorkoutCompleted(workout.id)) {
+                      undoWorkoutCompletion(workout.id);
+                    } else {
+                      completeWorkout(workout.id);
+                    }
+                  }}
+                >
+                  <Text style={{
+                    color: isWorkoutCompleted(workout.id)
+                      ? "#166534"
+                      : "#FFFFFF",
+                    fontWeight: "600",
+                  }}>
+                    {isWorkoutCompleted(workout.id)
+                      ? "Completed - Undo"
+                      : "Mark as Completed"}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={{
+                    backgroundColor: "#DCEBFF",
+                    padding: 12,
+                    borderRadius: 10,
+                    marginTop: 10,
+                    alignItems: "center",
+                  }}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/add-workout",
+                      params: {
+                        workoutId: String(workout.id),
+                      },
+                    })
+                  }
+                >
+                  <Text style={{
+                    color: "#2455DE",
+                    fontWeight: "600",
+                  }}>
+                    Edit Workout
                   </Text>
                 </Pressable>
                 <Pressable
@@ -639,5 +699,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 });
+
+
 
 

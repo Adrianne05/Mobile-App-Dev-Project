@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useWorkouts } from "../../context/WorkoutContext";
 import {
   View,
   Text,
@@ -11,13 +12,13 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-const thisWeek = {
+const sampleThisWeek = {
   weight: [65, 64.8, 64.8, 64.5, 64.4, 64.2, 64],
   calories: [250, 320, 0, 280, 0, 350, 0],
   minutes: [30, 45, 0, 30, 0, 45, 0],
 };
 
-const lastWeek = {
+const sampleLastWeek = {
   weight: [65.5, 65.4, 65.3, 65.2, 65.2, 65.1, 65],
   calories: [200, 280, 0, 250, 0, 300, 0],
   minutes: [20, 40, 0, 30, 0, 35, 0],
@@ -92,6 +93,52 @@ function ProgressChart({
 export default function Stats() {
   const [week, setWeek] = useState("This Week");
 
+  const { completedWorkouts } = useWorkouts();
+
+  function getWeekData(offset: number) {
+    const monday = new Date();
+    monday.setHours(0, 0, 0, 0);
+
+    monday.setDate(
+      monday.getDate() - ((monday.getDay() + 6) % 7) + offset * 7
+    );
+
+    const dates = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(monday);
+      date.setDate(date.getDate() + index);
+
+      return `${date.getFullYear()}-${String(
+        date.getMonth() + 1
+      ).padStart(2, "0")}-${String(
+        date.getDate()
+      ).padStart(2, "0")}`;
+    });
+
+    const records = completedWorkouts.filter(
+      (workout) => dates.includes(workout.date)
+    );
+
+    const minutes = dates.map((date) =>
+      records
+        .filter((workout) => workout.date === date)
+        .reduce((total, workout) => total + workout.minutes, 0)
+    );
+
+    return {
+      minutes,
+      workouts: records.length,
+      weight: offset === 0
+        ? sampleThisWeek.weight
+        : sampleLastWeek.weight,
+      calories: offset === 0
+        ? sampleThisWeek.calories
+        : sampleLastWeek.calories,
+    };
+  }
+
+  const thisWeek = getWeekData(0);
+  const lastWeek = getWeekData(-1);
+
   const data = week === "This Week" ? thisWeek : lastWeek;
   const previous = week === "This Week" ? lastWeek : thisWeek;
 
@@ -105,9 +152,7 @@ export default function Stats() {
     0
   );
 
-  const totalWorkouts = data.minutes.filter(
-    (minutes) => minutes > 0
-  ).length;
+  const totalWorkouts = data.workouts;
 
   return (
     <SafeAreaView
@@ -183,7 +228,7 @@ export default function Stats() {
               {totalCalories}
             </Text>
 
-            <Text style={styles.smallText}>Calories</Text>
+            <Text style={styles.smallText}>Sample Calories</Text>
           </View>
 
           <View style={styles.summaryCard}>
@@ -202,14 +247,14 @@ export default function Stats() {
         </View>
 
         <ProgressChart
-          title="Weight"
+          title="Weight (Sample)"
           unit="kg"
           values={data.weight}
           previousValues={previous.weight}
         />
 
         <ProgressChart
-          title="Calories Burned"
+          title="Calories Burned (Sample)"
           unit="kcal"
           values={data.calories}
           previousValues={previous.calories}
@@ -223,7 +268,7 @@ export default function Stats() {
         />
 
         <Text style={styles.note}>
-          Preview statistics using sample data.
+          Workout counts and minutes use completed workouts. Weight and calories are sample data.
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -440,3 +485,4 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
 });
+

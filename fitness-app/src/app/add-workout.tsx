@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { useWorkouts } from "../context/WorkoutContext";
 
 const workoutTypes = [
@@ -24,13 +24,24 @@ const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export default function AddWorkout() {
   const router = useRouter();
-  const { addWorkout } = useWorkouts();
+  const { addWorkout, updateWorkout, workouts } = useWorkouts();
+  const { workoutId } = useLocalSearchParams<{ workoutId?: string }>();
+  const existingWorkout = workouts.find(
+    (item) => item.id === Number(workoutId)
+  );
+  const isEditing = !!existingWorkout;
 
-  const [name, setName] = useState("");
-  const [type, setType] = useState("Strength");
-  const [day, setDay] = useState("Mon");
-  const [duration, setDuration] = useState("45");
-  const [time, setTime] = useState("5:00 PM");
+  const [name, setName] = useState(existingWorkout?.name ?? "");
+  const [type, setType] = useState(
+    existingWorkout?.icon === "bicycle-outline"
+      ? "Cardio"
+      : existingWorkout?.icon === "fitness-outline"
+      ? "Full Body"
+      : "Strength"
+  );
+  const [day, setDay] = useState(existingWorkout?.day ?? "Mon");
+  const [duration, setDuration] = useState(existingWorkout ? String(parseInt(existingWorkout.duration, 10)) : "45");
+  const [time, setTime] = useState(existingWorkout?.time ?? "5:00 PM");
 
   function saveWorkout() {
     if (!name.trim()) {
@@ -72,6 +83,23 @@ export default function AddWorkout() {
         ? "barbell-outline"
         : "fitness-outline";
 
+    if (existingWorkout) {
+      updateWorkout(existingWorkout.id, {
+        name: name.trim(),
+        day,
+        duration: `${Number(duration)} minutes`,
+        time: time.trim().toUpperCase(),
+        icon,
+      });
+
+      Alert.alert(
+        "Workout Updated",
+        "Your changes have been saved.",
+        [{ text: "OK", onPress: () => router.back() }]
+      );
+      return;
+    }
+
     addWorkout({
       name: name.trim(),
       day: day,
@@ -109,7 +137,7 @@ export default function AddWorkout() {
         </Pressable>
 
         <Text style={styles.headerTitle}>
-          Add Workout
+          {isEditing ? "Edit Workout" : "Add Workout"}
         </Text>
 
         <View style={styles.headerIcon}>
@@ -126,7 +154,7 @@ export default function AddWorkout() {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.title}>
-          Create a Workout
+          {isEditing ? "Edit Your Workout" : "Create a Workout"}
         </Text>
 
         <Text style={styles.subtitle}>
@@ -251,7 +279,7 @@ export default function AddWorkout() {
           />
 
           <Text style={styles.saveText}>
-            Save Workout
+            {isEditing ? "Save Changes" : "Save Workout"}
           </Text>
         </Pressable>
 
