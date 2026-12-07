@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Alert } from "react-native";
 import {
   View,
   Text,
@@ -72,6 +74,74 @@ export default function Diet() {
   const [category, setCategory] = useState("All");
   const [selected, setSelected] = useState<number | null>(null);
   const [loggedMeals, setLoggedMeals] = useState<Meal[]>([]);
+  const [loadedKey, setLoadedKey] = useState("");
+  const [storageFailed, setStorageFailed] = useState(false);
+
+  function getStorageKey() {
+    const date = new Date();
+    return `fitquest_meals_${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  }
+
+  const [storageKey, setStorageKey] = useState(getStorageKey);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setStorageKey(getStorageKey());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadMeals() {
+      try {
+        const saved = await AsyncStorage.getItem(storageKey);
+        const parsed = saved ? JSON.parse(saved) : [];
+
+        if (!Array.isArray(parsed)) {
+          throw new Error("Invalid food log");
+        }
+
+        if (active) {
+          setLoggedMeals(parsed);
+          setStorageFailed(false);
+          setLoadedKey(storageKey);
+        }
+      } catch (error) {
+        if (active) {
+          setStorageFailed(true);
+          Alert.alert("Storage Error", "Could not load your meals.");
+        }
+      }
+    }
+
+    loadMeals();
+
+    return () => {
+      active = false;
+    };
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (storageFailed) {
+      Alert.alert("Storage Error", "Meal storage failed to load.");
+      return;
+    }
+
+    if (loadedKey !== storageKey) {
+      Alert.alert("Please Wait", "Your food log is still loading.");
+      return;
+    }
+
+    AsyncStorage.setItem(
+      storageKey,
+      JSON.stringify(loggedMeals)
+    ).catch(() => {
+      Alert.alert("Storage Error", "Could not save your meals.");
+    });
+  }, [loggedMeals, loadedKey, storageKey, storageFailed]);
 
   const totalCalories = loggedMeals.reduce(
     (total, meal) => total + meal.calories,
@@ -100,10 +170,28 @@ export default function Diet() {
   );
 
   function addMeal(meal: Meal) {
+    if (storageFailed) {
+      Alert.alert("Storage Error", "Meal storage failed to load.");
+      return;
+    }
+
+    if (loadedKey !== storageKey) {
+      Alert.alert("Please Wait", "Your food log is still loading.");
+      return;
+    }
     setLoggedMeals((previous) => [...previous, meal]);
   }
 
   function removeMeal(index: number) {
+    if (storageFailed) {
+      Alert.alert("Storage Error", "Meal storage failed to load.");
+      return;
+    }
+
+    if (loadedKey !== storageKey) {
+      Alert.alert("Please Wait", "Your food log is still loading.");
+      return;
+    }
     setLoggedMeals((previous) =>
       previous.filter((_, i) => i !== index)
     );
@@ -267,7 +355,9 @@ export default function Diet() {
 
                 <Pressable
                   style={styles.logButton}
-                  onPress={() => addMeal(meal)}
+                  onPress={() => {
+    addMeal(meal);
+  }}
                 >
                   <Ionicons name="add-outline" size={22} color="white" />
                   <Text style={styles.buttonText}>Log Meal</Text>
@@ -571,3 +661,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
 });
+
+
+
