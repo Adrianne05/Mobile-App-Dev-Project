@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
+import { useWorkouts } from "../context/WorkoutContext";
 
 const workoutTypes = [
   "Strength",
@@ -23,6 +24,7 @@ const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export default function AddWorkout() {
   const router = useRouter();
+  const { addWorkout } = useWorkouts();
 
   const [name, setName] = useState("");
   const [type, setType] = useState("Strength");
@@ -32,25 +34,63 @@ export default function AddWorkout() {
 
   function saveWorkout() {
     if (!name.trim()) {
-      Alert.alert("Missing information", "Enter a workout name.");
+      Alert.alert(
+        "Missing information",
+        "Enter a workout name."
+      );
       return;
     }
 
-    if (!duration.trim() || !Number.isFinite(Number(duration)) ||
-        Number(duration) <= 0) {
-      Alert.alert("Invalid duration", "Enter a valid workout duration.");
+    if (
+      !duration.trim() ||
+      !Number.isSafeInteger(Number(duration)) ||
+      Number(duration) <= 0
+    ) {
+      Alert.alert(
+        "Invalid duration",
+        "Enter a valid workout duration."
+      );
       return;
     }
 
-    if (!/^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$/i.test(time.trim())) {
-      Alert.alert("Invalid time", "Enter a time like 5:00 PM.");
+    if (
+      !/^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$/i.test(
+        time.trim()
+      )
+    ) {
+      Alert.alert(
+        "Invalid time",
+        "Enter a time like 5:00 PM."
+      );
       return;
     }
+
+    const icon =
+      type === "Cardio"
+        ? "bicycle-outline"
+        : type === "Strength"
+        ? "barbell-outline"
+        : "fitness-outline";
+
+    addWorkout({
+      name: name.trim(),
+      day: day,
+      duration: `${Number(duration)} minutes`,
+      time: time.trim().toUpperCase(),
+      exercises: 0,
+      icon: icon,
+      exerciseList: [],
+    });
 
     Alert.alert(
-      "Workout Preview",
-      `${name}\n${type}\n${day} at ${time}\n${duration} minutes\n\nNot saved to the schedule yet.`,
-      [{ text: "OK" }]
+      "Workout Added",
+      "Your workout has been added to your schedule.",
+      [
+        {
+          text: "OK",
+          onPress: () => router.back(),
+        },
+      ]
     );
   }
 
@@ -61,13 +101,23 @@ export default function AddWorkout() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <Ionicons name="arrow-back" size={24} color="#2455DE" />
+          <Ionicons
+            name="arrow-back"
+            size={24}
+            color="#2455DE"
+          />
         </Pressable>
 
-        <Text style={styles.headerTitle}>Add Workout</Text>
+        <Text style={styles.headerTitle}>
+          Add Workout
+        </Text>
 
         <View style={styles.headerIcon}>
-          <Ionicons name="barbell-outline" size={24} color="#2455DE" />
+          <Ionicons
+            name="barbell-outline"
+            size={24}
+            color="#2455DE"
+          />
         </View>
       </View>
 
@@ -75,14 +125,18 @@ export default function AddWorkout() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.title}>Create a Workout</Text>
+        <Text style={styles.title}>
+          Create a Workout
+        </Text>
 
         <Text style={styles.subtitle}>
           Customize your workout schedule.
         </Text>
 
         <View style={styles.formCard}>
-          <Text style={styles.label}>Workout Name</Text>
+          <Text style={styles.label}>
+            Workout Name
+          </Text>
 
           <TextInput
             style={styles.input}
@@ -92,7 +146,9 @@ export default function AddWorkout() {
             onChangeText={setName}
           />
 
-          <Text style={styles.label}>Workout Type</Text>
+          <Text style={styles.label}>
+            Workout Type
+          </Text>
 
           <View style={styles.typeContainer}>
             {workoutTypes.map((item) => (
@@ -116,7 +172,9 @@ export default function AddWorkout() {
             ))}
           </View>
 
-          <Text style={styles.label}>Select Day</Text>
+          <Text style={styles.label}>
+            Select Day
+          </Text>
 
           <View style={styles.dayContainer}>
             {days.map((item) => (
@@ -140,10 +198,16 @@ export default function AddWorkout() {
             ))}
           </View>
 
-          <Text style={styles.label}>Duration (minutes)</Text>
+          <Text style={styles.label}>
+            Duration (minutes)
+          </Text>
 
           <View style={styles.inputRow}>
-            <Ionicons name="timer-outline" size={22} color="#2455DE" />
+            <Ionicons
+              name="timer-outline"
+              size={22}
+              color="#2455DE"
+            />
 
             <TextInput
               style={styles.rowInput}
@@ -155,10 +219,16 @@ export default function AddWorkout() {
             />
           </View>
 
-          <Text style={styles.label}>Workout Time</Text>
+          <Text style={styles.label}>
+            Workout Time
+          </Text>
 
           <View style={styles.inputRow}>
-            <Ionicons name="time-outline" size={22} color="#2455DE" />
+            <Ionicons
+              name="time-outline"
+              size={22}
+              color="#2455DE"
+            />
 
             <TextInput
               style={styles.rowInput}
@@ -170,17 +240,28 @@ export default function AddWorkout() {
           </View>
         </View>
 
-        <Pressable style={styles.saveButton} onPress={saveWorkout}>
-          <Ionicons name="checkmark-circle-outline" size={22} color="white" />
+        <Pressable
+          style={styles.saveButton}
+          onPress={saveWorkout}
+        >
+          <Ionicons
+            name="checkmark-circle-outline"
+            size={22}
+            color="white"
+          />
 
-          <Text style={styles.saveText}>Save Workout</Text>
+          <Text style={styles.saveText}>
+            Save Workout
+          </Text>
         </Pressable>
 
         <Pressable
           style={styles.cancelButton}
           onPress={() => router.back()}
         >
-          <Text style={styles.cancelText}>Cancel</Text>
+          <Text style={styles.cancelText}>
+            Cancel
+          </Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

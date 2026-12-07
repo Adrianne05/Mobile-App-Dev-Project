@@ -19,7 +19,7 @@ const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export default function Plan() {
   const router = useRouter();
 
-  const { workouts, removeExerciseFromWorkout } = useWorkouts();
+  const { workouts, removeExerciseFromWorkout, deleteWorkout } = useWorkouts();
 
   const [selectedDay, setSelectedDay] = useState("All");
   const [reminders, setReminders] = useState(false);
@@ -266,6 +266,33 @@ export default function Plan() {
 
                   <Text style={styles.addExerciseText}>
                     Browse Exercises
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={{
+                    backgroundColor: "#FEE2E2",
+                    padding: 12,
+                    borderRadius: 10,
+                    marginTop: 10,
+                    alignItems: "center",
+                  }}
+                  onPress={() =>
+                    Alert.alert(
+                      "Delete Workout",
+                      `Are you sure you want to delete ${workout.name}?`,
+                      [
+                        { text: "Cancel", style: "cancel" },
+                        {
+                          text: "Delete",
+                          style: "destructive",
+                          onPress: () => deleteWorkout(workout.id),
+                        },
+                      ]
+                    )
+                  }
+                >
+                  <Text style={{ color: "#DC2626", fontWeight: "600" }}>
+                    Delete Workout
                   </Text>
                 </Pressable>
               </View>
@@ -612,3 +639,5 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 });
+
+
