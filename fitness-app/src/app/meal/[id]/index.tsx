@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View, ScrollView } from 'react-native'
-import { useLocalSearchParams } from "expo-router";
+import { StyleSheet, Text, View, ScrollView} from 'react-native'
+import { useLocalSearchParams} from "expo-router";
+import {SafeAreaView} from "react-native-safe-area-context";
 import { meals } from "@/data/meals";
 
 export default function FoodDetails() {
@@ -7,69 +8,80 @@ export default function FoodDetails() {
   const meal = meals.find((a) => a.id === Number(id));
 
   return (
-    <ScrollView contentContainerStyle = {styles.container}>
-      <View style={styles.box}></View>
+    <SafeAreaView style = {styles.screen} edges = {["bottom"]}>
+      <ScrollView contentContainerStyle = {styles.container}>
+        <View style={styles.box}></View>
 
-      <View style={styles.titleCal}>
-        <Text style={styles.name}>{meal?.name}</Text>
+        <View style={styles.titleCal}>
+          <Text style={styles.name}>{meal?.name}</Text>
 
-        <View style={styles.calorieBorder}>
-          <Text style={styles.calories}>{meal?.calories}Kcal</Text>
+          <View style={styles.calorieBorder}>
+            <Text style={styles.calories}>{meal?.calories}Kcal</Text>
+          </View>
         </View>
-      </View>
 
-      {/* nutrition summary box */}
-      <View style={styles.nutritionBox}>
-        <Text style={styles.nutritionTitle}>Nutrition Summary</Text>
+        {/* nutrition summary box */}
+        <View style={styles.nutritionBox}>
+          <Text style={styles.title}>Nutrition Summary</Text>
 
-        <View style={styles.nutritionCard}>
+          <View style={styles.card}>
 
-          {/* carbs */}
-          <View style={styles.nutritionRow}>
-            <Text style={styles.nutritionName}>Carbs</Text>
-            <View style={styles.border}>
-              <Text style={styles.amount}>{meal?.carbs}</Text>
+            {/* carbs */}
+            <View style={styles.nutritionRow}>
+              <Text style={styles.nutritionName}>Carbs</Text>
+              <View style={styles.border}>
+                <Text style={styles.amount}>{meal?.carbs}</Text>
+              </View>
             </View>
+
+            {/* fat */}
+            <View style={styles.nutritionRow}>
+              <Text style={styles.nutritionName}>Fat</Text>
+              <View style={styles.border}>
+                <Text style={styles.amount}>{meal?.fat}</Text>
+              </View>
+            </View>
+
+            {/* protein */}
+            <View style={styles.nutritionRow}>
+              <Text style={styles.nutritionName}>Protein</Text>
+              <View style={styles.border}>
+                <Text style={styles.amount}>{meal?.protein}</Text>
+              </View>
+            </View>
+
           </View>
 
-          {/* fat */}
-          <View style={styles.nutritionRow}>
-            <Text style={styles.nutritionName}>Fat</Text>
-            <View style={styles.border}>
-              <Text style={styles.amount}>{meal?.fat}</Text>
+          <View style = {styles.descriptionArea}>
+            <Text style={styles.title}>Description</Text>
+            <View style = {styles.card}>
+              <Text style = {styles.description}>{meal?.description}</Text>
             </View>
           </View>
-
-          {/* protein */}
-          <View style={styles.nutritionRow}>
-            <Text style={styles.nutritionName}>Protein</Text>
-            <View style={styles.border}>
-              <Text style={styles.amount}>{meal?.protein}</Text>
-            </View>
-          </View>
-
+          
         </View>
-      </View>
-
-      <View style = {styles.viewRecipeBox}>
-        <Text style = {styles.viewRecipe}>View Recipe</Text>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
+    
   )
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1
+  },
+
   container: {
-    flex: 1,
     padding: 12
   },
 
   box: {
-    height: 250,
+    height: 200,
     backgroundColor: "#DCEBFF",
     borderRadius: 20,
     borderWidth: 2,
-    margin: 10
+    marginHorizontal: 10,
+    marginBottom: 10
   },
 
   titleCal: {
@@ -102,18 +114,18 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF5E4"
   },
 
-  nutritionTitle: {
+  title: {
     fontSize: 20,
     fontWeight: "bold"
   },
 
-  nutritionCard: {
+  card: {
     backgroundColor: "white",
     borderWidth: 1,
     borderRadius: 12,
     padding: 12,
     marginTop: 15,
-    marginBottom: 10
+    marginBottom: 10,
   },
 
   nutritionRow: {
@@ -141,8 +153,13 @@ const styles = StyleSheet.create({
     fontWeight: "bold"
   },
 
-  viewRecipeBox: {
-    backgroundColor: "#DCEBFF",
+  descriptionArea: {
     marginTop: 20
+  },
+
+  description: {
+    fontSize: 15,
+    color: "#555555",
+    lineHeight: 21
   }
 })
