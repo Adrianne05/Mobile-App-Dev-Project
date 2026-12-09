@@ -42,7 +42,7 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="exercises"
+        name="exercise"
         options={{
           title: "Exercises",
           tabBarIcon: ({ focused, size }) => (

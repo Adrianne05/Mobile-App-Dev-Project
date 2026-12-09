@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useWorkouts, Exercise } from "../../context/WorkoutContext";
+import { useWorkouts, Exercise } from "../../../context/WorkoutContext";
 
 const categories = ["All", "Chest", "Back", "Legs", "Arms", "Core"];
 
