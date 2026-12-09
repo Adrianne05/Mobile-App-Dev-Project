@@ -16,6 +16,7 @@ function RootNavigator() {
         <Stack.Screen name="add-workout" options={{ headerShown: false }} />
       </Stack.Protected>
 
+
       <Stack.Protected guard={!session}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
@@ -27,8 +28,11 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <WorkoutProvider>
-      <Stack screenOptions={{ headerShown: false }} />
-    </WorkoutProvider>
+    <AuthProvider>
+      <WorkoutProvider>
+        <RootNavigator />
+      </WorkoutProvider>
+    </AuthProvider>
   );
 }
+

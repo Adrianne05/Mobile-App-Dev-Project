@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   View,
   Text,
@@ -14,6 +15,7 @@ import { useRouter } from "expo-router";
 import { Control, Controller, FieldPath, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpSchema, SignUpInput } from "../schemas/signup";
+import { supabase } from "../lib/supabase";
 
 type FieldProps = {
   control: Control<SignUpInput>;
@@ -24,39 +26,48 @@ type FieldProps = {
   email?: boolean;
 };
 
-function Field({ control, name, label, placeholder, secure, email,}: FieldProps) {
+function Field({
+  control,
+  name,
+  label,
+  placeholder,
+  secure,
+  email,
+}: FieldProps) {
   return (
-  <View style={styles.inputGroup}>
-    <Text style={styles.label}>{label}</Text>
-    <Controller
-    control={control}
-    name={name}
-    render={({
-      field: { onChange, onBlur, value },
-      fieldState: { error },
-    }) => (
-    <>
-    <TextInput
-    style={[styles.input, error && styles.inputError]}
-    placeholder={placeholder}
-    placeholderTextColor="#999"
-    secureTextEntry={secure}
-    keyboardType={email ? "email-address" : "default"}
-    autoCapitalize={email || secure ? "none" : "sentences"}
-    onChangeText={onChange}
-    onBlur={onBlur}
-    value={value}
-    />
-    {error && <Text style={styles.errorText}>{error.message}</Text>}
-    </>
-    )}
-    />
+    <View style={styles.inputGroup}>
+      <Text style={styles.label}>{label}</Text>
+      <Controller
+        control={control}
+        name={name}
+        render={({
+          field: { onChange, onBlur, value },
+          fieldState: { error },
+        }) => (
+          <>
+            <TextInput
+              style={[styles.input, error && styles.inputError]}
+              placeholder={placeholder}
+              placeholderTextColor="#999"
+              secureTextEntry={secure}
+              keyboardType={email ? "email-address" : "default"}
+              autoCapitalize={email || secure ? "none" : "sentences"}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              value={value}
+            />
+            {error && <Text style={styles.errorText}>{error.message}</Text>}
+          </>
+        )}
+      />
     </View>
   );
 }
 
 export default function SignUpForm() {
   const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
+
   const { control, handleSubmit, reset } = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
     mode: "onSubmit",
@@ -69,50 +80,59 @@ export default function SignUpForm() {
     },
   });
 
-  function onSubmit({ password, confirmPassword, ...safe }: SignUpInput) {
-    console.log("onSubmit fired", safe);
-    const msg = JSON.stringify(safe, null, 2);
-    if (Platform.OS === "web") {
-      window.alert(msg);
-    } else {
-      Alert.alert("Valid", msg);
+  const onSubmit = async ({ email, password, firstName, lastName, }: SignUpInput) => {
+    setSubmitting(true);
+    const { error } = await supabase.auth.signUp({ email, password, options: {
+        data: {
+          first_name: firstName,
+          last_name: lastName,
+        },
+      },
+    });
+    setSubmitting(false);
+
+    if (error) {
+      if (Platform.OS === "web") {
+        window.alert(error.message);
+      } else {
+        Alert.alert("Sign Up Failed", error.message);
+      }
+      return;
     }
+
     reset();
   }
-  
+
   return (
   <SafeAreaView style={styles.safeArea}>
     <KeyboardAvoidingView
     style={styles.keyboardView}
-    behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
+    behavior={Platform.OS === "ios" ? "padding" : "height"} >
       <ScrollView
       contentContainerStyle={styles.scrollContent}
-      keyboardShouldPersistTaps="handled"
-      >
+      keyboardShouldPersistTaps="handled" >
         <Text style={styles.title}>Create Account</Text>
         <View style={styles.card}>
-          <Field control={control} name="firstName" label="First Name" placeholder="Harry"/>
-           <Field control={control} name="lastName" label="Last Name" placeholder="Potter" />
-           <Field control={control} name="email" label="Email" placeholder="harrypotter@sait.ca" email />
-           <Field control={control} name="password" label="Password" placeholder="Enter password" secure />
-           <Field control={control} name="confirmPassword" label="Confirm Password" placeholder="Confirm password" secure />
-           
-           <Pressable
-           style={({ pressed }) => [styles.button, pressed && styles.buttonPressed,]} onPress={handleSubmit(onSubmit)}>
-            <Text style={styles.buttonText}>Sign Up</Text>
+          <Field control={control} name="firstName" label="First Name" placeholder="Harry" />
+          <Field control={control} name="lastName" label="Last Name" placeholder="Potter" />
+          <Field control={control} name="email" label="Email" placeholder="harrypotter@sait.ca" email />
+          <Field control={control} name="password" label="Password" placeholder="Enter password" secure />
+          <Field control={control} name="confirmPassword" label="Confirm Password" placeholder="Confirm password" secure />
+          
+          <Pressable disabled={submitting} style={({ pressed }) => [ styles.button, (pressed || submitting) && styles.buttonPressed, ]}
+              onPress={handleSubmit(onSubmit)} >
+              <Text style={styles.buttonText}> {submitting ? "Creating Account..." : "Sign Up"} </Text>
+          </Pressable>
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Already have an account? </Text>
+            <Pressable onPress={() => router.replace("/login")}>
+              <Text style={styles.linkText}>Sign In</Text>
             </Pressable>
-            
-            <View style={styles.footer}>
-              <Text style={styles.footerText}>Already have an account? </Text>
-              <Pressable onPress={() => router.replace("/login")}>
-                <Text style={styles.linkText}>Sign In</Text>
-              </Pressable>
-            </View>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  </SafeAreaView>
   );
 }
 
@@ -138,7 +158,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   card: {
-    backgroundColor: "#FDF5E6", 
+    backgroundColor: "#FDF5E6",
     borderWidth: 1,
     borderColor: "#111111",
     borderRadius: 16,
@@ -156,7 +176,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   input: {
-    height: 40, 
+    height: 40,
     borderWidth: 1.5,
     borderColor: "#111111",
     borderRadius: 12,
@@ -172,11 +192,11 @@ const styles = StyleSheet.create({
   errorText: {
     color: "#DC2626",
     fontSize: 12,
-    marginTop: 2, 
+    marginTop: 2,
     marginLeft: 4,
   },
   button: {
-    backgroundColor: "#E3F0FC", 
+    backgroundColor: "#E3F0FC",
     height: 50,
     borderRadius: 14,
     borderWidth: 1.5,

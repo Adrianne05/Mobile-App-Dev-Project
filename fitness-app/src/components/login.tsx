@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   View,
   Text,
@@ -13,6 +14,7 @@ import { useRouter } from "expo-router";
 import { Control, Controller, FieldPath, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signInSchema, LogInInput } from "../schemas/login";
+import { supabase } from "../lib/supabase";
 
 type FieldProps = {
   control: Control<LogInInput>;
@@ -63,6 +65,8 @@ function Field({
 
 export default function LoginForm() {
   const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
+
   const { control, handleSubmit, reset } = useForm<LogInInput>({
     resolver: zodResolver(signInSchema),
     mode: "onSubmit",
@@ -72,42 +76,49 @@ export default function LoginForm() {
     },
   });
 
-  function onSubmit({ password, ...safe }: LogInInput) {
-    console.log("onSubmit fired", safe);
-    const msg = JSON.stringify(safe, null, 2);
-    if (Platform.OS === "web") {
-      window.alert(msg);
-    } else {
-      Alert.alert("Valid", msg);
+  const onSubmit = async ({ email, password }: LogInInput) => {
+    setSubmitting(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password, });
+    setSubmitting(false);
+
+    if (error) {
+      if (Platform.OS === "web") {
+        window.alert(error.message);
+      } else {
+        Alert.alert("Login Failed", error.message);
+      }
+      return;
     }
+
     reset();
   }
   
   return (
   <SafeAreaView style={styles.safeArea}>
-    <KeyboardAvoidingView
-    style={styles.keyboardView}
-    behavior={Platform.OS === "ios" ? "padding" : "height"} >
+    <KeyboardAvoidingView style={styles.keyboardView} behavior={Platform.OS === "ios" ? "padding" : "height"} >
       <View style={styles.container}>
         <Text style={styles.title}>Sign In</Text>
         <View style={styles.card}>
           <Field control={control} name="email" label="Email" email />
           <Field control={control} name="password" label="Password" secure />
           
-          <Pressable
-          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed,]} onPress={handleSubmit(onSubmit)}>
-            <Text style={styles.buttonText}>Login</Text>
+          <Pressable disabled={submitting} style={({ pressed }) => [ styles.button, (pressed || submitting) && styles.buttonPressed, ]}
+          onPress={handleSubmit(onSubmit)} >
+            <Text style={styles.buttonText}>
+              {submitting ? "Signing In..." : "Login"}
+              </Text>
+          </Pressable>
+          
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Don't have an account? </Text>
+            <Pressable onPress={() => router.replace("/signup")}>
+              <Text style={styles.linkText}>Get Started</Text>
             </Pressable>
-            <View style={styles.footer}>
-              <Text style={styles.footerText}>Don't have an account? </Text>
-              <Pressable onPress={() => router.replace("/signup")}>
-                <Text style={styles.linkText}>Get Started</Text>
-              </Pressable>
-            </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      </View>
+    </KeyboardAvoidingView>
+  </SafeAreaView>
   );
 }
 
@@ -132,7 +143,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   card: {
-    backgroundColor: "#FDF5E6", 
+    backgroundColor: "#FDF5E6",
     borderWidth: 1,
     borderColor: "#111111",
     borderRadius: 16,
@@ -170,7 +181,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   button: {
-    backgroundColor: "#E3F0FC", 
+    backgroundColor: "#E3F0FC",
     height: 52,
     borderRadius: 14,
     borderWidth: 1.5,
