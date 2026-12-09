@@ -5,66 +5,21 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  TextInput,
   Pressable,
   Modal,
   Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import {Link} from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useWorkouts, Exercise } from "../../../context/WorkoutContext";
+import {exercises} from "@/data/exercises";
 
 const categories = ["All", "Chest", "Back", "Legs", "Arms", "Core"];
-
-const exercises: Exercise[] = [
-  {
-    id: 1,
-    name: "Push-ups",
-    category: "Chest",
-    equipment: "Bodyweight",
-    description: "Lower your chest toward the floor and push back up.",
-  },
-  {
-    id: 2,
-    name: "Bench Press",
-    category: "Chest",
-    equipment: "Dumbbells",
-    description: "Lie on a bench and press the dumbbells upward.",
-  },
-  {
-    id: 3,
-    name: "Lat Pulldown",
-    category: "Back",
-    equipment: "Machine",
-    description: "Pull the bar toward your upper chest and slowly release.",
-  },
-  {
-    id: 4,
-    name: "Squats",
-    category: "Legs",
-    equipment: "Bodyweight",
-    description: "Bend your knees and hips, then return to standing.",
-  },
-  {
-    id: 5,
-    name: "Bicep Curls",
-    category: "Arms",
-    equipment: "Dumbbells",
-    description: "Curl the dumbbells toward your shoulders.",
-  },
-  {
-    id: 6,
-    name: "Plank",
-    category: "Core",
-    equipment: "Bodyweight",
-    description: "Keep your body straight while resting on your forearms.",
-  },
-];
 
 export default function Exercises() {
   const { workouts, addExerciseToWorkout } = useWorkouts();
 
-  const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [selected, setSelected] = useState<number | null>(null);
 
@@ -72,11 +27,12 @@ export default function Exercises() {
   const [selectedExercise, setSelectedExercise] =
     useState<Exercise | null>(null);
 
-  const filteredExercises = exercises.filter(
-    (exercise) =>
-      (category === "All" || exercise.category === category) &&
-      exercise.name.toLowerCase().includes(search.trim().toLowerCase())
-  );
+  const filteredExercises = exercises.filter((exercise) => {
+    if (category === "All") {
+      return true;
+    }
+    return exercise.category === category;
+  });
 
   function openWorkoutModal(exercise: Exercise) {
     setSelectedExercise(exercise);
@@ -122,9 +78,11 @@ export default function Exercises() {
       <View style={styles.header}>
         <Text style={styles.logo}>FitQuest</Text>
 
-        <View style={styles.headerIcon}>
-          <Ionicons name="barbell-outline" size={24} color="#2455DE" />
-        </View>
+        <Link href = "/exercise/searchExercise" asChild>
+          <Pressable style = {styles.headerIcon}>
+            <Ionicons name = "search-outline" size = {24} color = "#2455DE"/>
+          </Pressable>
+        </Link>
       </View>
 
       <ScrollView
@@ -136,24 +94,6 @@ export default function Exercises() {
         <Text style={styles.subtitle}>
           Find the right exercise for your workout.
         </Text>
-
-        <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={22} color="#737780" />
-
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search exercises..."
-            placeholderTextColor="#737780"
-            value={search}
-            onChangeText={setSearch}
-          />
-
-          {search !== "" && (
-            <Pressable onPress={() => setSearch("")}>
-              <Ionicons name="close-circle" size={22} color="#737780" />
-            </Pressable>
-          )}
-        </View>
 
         <ScrollView
           horizontal
@@ -402,25 +342,6 @@ const styles = StyleSheet.create({
     color: "#737780",
     marginTop: 6,
     marginBottom: 22,
-  },
-
-  searchBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    paddingHorizontal: 14,
-    minHeight: 50,
-    gap: 10,
-  },
-
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: "#222222",
-    paddingVertical: 12,
   },
 
   categories: {

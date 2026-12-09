@@ -10,6 +10,10 @@ export default function FoodDetails() {
   return (
     <SafeAreaView style = {styles.screen} edges = {["bottom"]}>
       <ScrollView contentContainerStyle = {styles.container}>
+
+        <View style = {styles.header}>
+          <Text style = {styles.headerTitle}>Food Details</Text>
+        </View>
         <View style={styles.box}></View>
 
         <View style={styles.titleCal}>
@@ -73,6 +77,16 @@ const styles = StyleSheet.create({
 
   container: {
     padding: 12
+  },
+
+  header: {
+    alignItems: "center",
+    marginBottom: 12
+  },
+
+  headerTitle: {
+    fontSize: 30,
+    fontWeight: "bold"
   },
 
   box: {

@@ -1,10 +1,10 @@
 import {Stack} from "expo-router";
 
-export default function CoursesStack() {
+export default function ExerciseStack() {
     return (
         <Stack>
             <Stack.Screen name = "index" options = {{headerShown: false}}/> 
-            <Stack.Screen name = "searchExercise"/>
+            <Stack.Screen name = "searchExercise" options = {{title: "Back"}}/>
         </Stack>
     )
 }

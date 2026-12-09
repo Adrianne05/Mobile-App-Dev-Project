@@ -31,7 +31,7 @@ export default function RootLayout() {
     <WorkoutProvider>
       <Stack>
         <Stack.Screen name = "(tabs)" options = {{headerShown: false}}/>
-        <Stack.Screen name = "meal/[id]/index" options = {{title: "Food Details"}}/>
+        <Stack.Screen name = "meal/[id]/index" options = {{title: "Back"}}/>
       </Stack>
     </WorkoutProvider>
   );
