@@ -27,10 +27,8 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <WorkoutProvider>
-        <RootNavigator />
-      </WorkoutProvider>
-    </AuthProvider>
+    <WorkoutProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </WorkoutProvider>
   );
 }
