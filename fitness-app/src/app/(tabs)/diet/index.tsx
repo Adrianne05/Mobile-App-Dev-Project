@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import {Link} from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Alert } from "react-native";
 import {
@@ -11,63 +12,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import {meals, Meal} from "@/data/meals";
 
 const categories = ["All", "Breakfast", "Lunch", "Dinner", "Snacks"];
-
-const meals = [
-  {
-    id: 1,
-    name: "Avocado Toast",
-    category: "Breakfast",
-    calories: 320,
-    protein: 12,
-    carbs: 35,
-    fat: 15,
-    description: "Whole grain toast with mashed avocado and boiled egg.",
-  },
-  {
-    id: 2,
-    name: "Chicken Rice Bowl",
-    category: "Lunch",
-    calories: 480,
-    protein: 35,
-    carbs: 58,
-    fat: 12,
-    description: "Grilled chicken with rice and mixed vegetables.",
-  },
-  {
-    id: 3,
-    name: "Grilled Salmon",
-    category: "Dinner",
-    calories: 450,
-    protein: 32,
-    carbs: 35,
-    fat: 20,
-    description: "Grilled salmon served with potatoes and vegetables.",
-  },
-  {
-    id: 4,
-    name: "Greek Yogurt",
-    category: "Snacks",
-    calories: 150,
-    protein: 15,
-    carbs: 18,
-    fat: 2,
-    description: "Greek yogurt topped with fresh berries.",
-  },
-  {
-    id: 5,
-    name: "Banana Oatmeal",
-    category: "Breakfast",
-    calories: 350,
-    protein: 10,
-    carbs: 55,
-    fat: 10,
-    description: "Oatmeal with banana, milk and cinnamon.",
-  },
-];
-
-type Meal = (typeof meals)[number];
 
 export default function Diet() {
   const [search, setSearch] = useState("");
@@ -303,6 +250,11 @@ export default function Diet() {
 
         <Text style={styles.sectionTitle}>Recommended Meals</Text>
 
+        <Link href = "/diet/1" asChild>
+          <Pressable style = {styles.mealCard}>
+            <Text style = {styles.mealName}>Avocado Toast</Text>
+          </Pressable>
+        </Link>
         {filteredMeals.map((meal) => (
           <View key={meal.id} style={styles.mealCard}>
             <Pressable
