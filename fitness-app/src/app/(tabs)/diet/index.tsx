@@ -249,74 +249,29 @@ export default function Diet() {
         </ScrollView>
 
         <Text style={styles.sectionTitle}>Recommended Meals</Text>
-
-        <Link href = "/diet/1" asChild>
-          <Pressable style = {styles.mealCard}>
-            <Text style = {styles.mealName}>Avocado Toast</Text>
-          </Pressable>
-        </Link>
         {filteredMeals.map((meal) => (
-          <View key={meal.id} style={styles.mealCard}>
-            <Pressable
-              style={styles.mealRow}
-              onPress={() =>
-                setSelected(selected === meal.id ? null : meal.id)
-              }
-            >
-              <View style={styles.mealIcon}>
+          <Link key = {meal.id} href = {`/meal/${meal.id}`} asChild>
+            <Pressable style = {styles.mealCard}>
+              <View style = {styles.mealIcon}>
                 <Ionicons
-                  name="restaurant-outline"
-                  size={30}
-                  color="#2455DE"
-                />
+                name = "restaurant-outline"
+                size = {30}
+                color = "#2455DE"/>
               </View>
 
-              <View style={styles.mealInfo}>
-                <Text style={styles.mealName}>{meal.name}</Text>
+              <View style = {styles.mealInfo}>
+                <Text style = {styles.mealName}>{meal.name}</Text>
 
-                <Text style={styles.smallText}>
-                  {meal.category} · {meal.calories} kcal
+                <Text style = {styles.smallText}>
+                  {meal.category}, {meal.calories} kcal
                 </Text>
 
-                <Text style={styles.proteinText}>
+                <Text style = {styles.proteinText}>
                   {meal.protein}g protein
                 </Text>
               </View>
-
-              <Ionicons
-                name={
-                  selected === meal.id
-                    ? "chevron-down"
-                    : "chevron-forward"
-                }
-                size={22}
-                color="#2455DE"
-              />
             </Pressable>
-
-            {selected === meal.id && (
-              <View style={styles.details}>
-                <Text style={styles.description}>
-                  {meal.description}
-                </Text>
-
-                <Text style={styles.smallText}>
-                  Protein: {meal.protein}g · Carbs: {meal.carbs}g ·
-                  Fat: {meal.fat}g
-                </Text>
-
-                <Pressable
-                  style={styles.logButton}
-                  onPress={() => {
-    addMeal(meal);
-  }}
-                >
-                  <Ionicons name="add-outline" size={22} color="white" />
-                  <Text style={styles.buttonText}>Log Meal</Text>
-                </Pressable>
-              </View>
-            )}
-          </View>
+          </Link>
         ))}
 
         {filteredMeals.length === 0 && (
@@ -521,6 +476,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 15,
     marginTop: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12
   },
 
   mealRow: {

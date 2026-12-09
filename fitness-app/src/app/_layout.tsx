@@ -4,7 +4,10 @@ import { WorkoutProvider } from "../context/WorkoutContext";
 export default function RootLayout() {
   return (
     <WorkoutProvider>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack>
+        <Stack.Screen name = "(tabs)" options = {{headerShown: false}}/>
+        <Stack.Screen name = "meal/[id]/index" options = {{title: "Food Details"}}/>
+      </Stack>
     </WorkoutProvider>
   );
 }
