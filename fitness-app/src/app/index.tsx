@@ -14,7 +14,7 @@ export default function WelcomeScreen() {
       <View style={styles.bottomButtons}>
         <Pressable
         style={({ pressed }) => [styles.button, styles.getStartedButton, pressed && styles.pressed,]}
-        onPress={() => router.push("/signup")}
+        onPress={() => router.push("/question/0")}
         >
         <Text style={styles.buttonText}>Get Started</Text>
         </Pressable>

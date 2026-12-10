@@ -99,7 +99,7 @@ export default function SignUpForm() {
       }
       return;
     }
-
+    router.push("/(tabs)");
     reset();
   }
 

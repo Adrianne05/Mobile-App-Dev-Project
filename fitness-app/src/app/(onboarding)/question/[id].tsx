@@ -61,7 +61,7 @@ const QuestionRoute = ()  => {
       }
 
       if (!questionList.find((question) => question.id === page+1)) {
-        router.push("/login");
+        router.push("/signup");
       } else {
         router.push(`/question/${page + 1}`);
       }
