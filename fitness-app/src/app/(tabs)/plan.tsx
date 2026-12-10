@@ -13,6 +13,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useWorkouts } from "../../context/WorkoutContext";
+import { getGroqChatCompletion } from "@/lib/groq";
+import { useOnboarding } from "@/context/OnboardingContext";
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -26,11 +28,14 @@ export default function Plan() {
     completeWorkout,
     undoWorkoutCompletion,
     isWorkoutCompleted,
+    addWorkout,
   } = useWorkouts();
 
   const [selectedDay, setSelectedDay] = useState("All");
   const [reminders, setReminders] = useState(false);
   const [expandedWorkout, setExpandedWorkout] = useState<number | null>(null);
+
+  const { answers } = useOnboarding();
 
   const filteredWorkouts =
     selectedDay === "All"
@@ -373,6 +378,33 @@ export default function Plan() {
           <Text style={styles.buttonText}>Add Workout</Text>
         </Pressable>
 
+        <Pressable style={styles.addButton} onPress={ async () => {
+          try {
+            const text = await getGroqChatCompletion("Here's the user's onboarding answers: " + JSON.stringify(answers));
+            const plan = JSON.parse(text);
+            const exercises = plan.exerciseList.map((exercise: {name: string; category: string; equipment: string; description: string; }, i: number) => ({
+              id: 1000 + i,
+              name: exercise.name,
+              category: exercise.category,
+              equipment: exercise.equipment,
+              description: exercise.description,
+            }));
+            addWorkout({
+            name: plan.name,
+            day: "Fri",
+            time: "5:00 PM",
+            duration: plan.duration,
+            exercises:exercises.length,
+            icon: "fitness-outline",
+            exerciseList: exercises,
+          })
+          } catch (error) {
+            Alert.alert("Error generating plan", "" + error);
+          }
+          
+        }}> 
+        <Text style={styles.buttonText}>Generate Workout Plan</Text>
+      </Pressable>
         <View style={styles.reminderCard}>
           <View style={styles.reminderIcon}>
             <Ionicons
