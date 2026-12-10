@@ -4,14 +4,14 @@ import { questionList } from "@/data/questions";
 import { router } from "expo-router";
 import Onboarding from "@/components/Onboarding";
 import { useState } from "react";
-
+import { useOnboarding } from "@/context/OnboardingContext";
 
 
 const QuestionRoute = ()  => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [selected, setSelected] = useState<string[]>([]);
   const [note, setNote] = useState("");
-
+  const { answers, saveSelection } = useOnboarding();
   const page = Number(id);
   if (id === "0") {
     return(
@@ -56,6 +56,10 @@ const QuestionRoute = ()  => {
     }
   
     const goNext = () => {
+      if(page !== 0) {
+        saveSelection(questionDetails.key, {selected: selected, note})
+      }
+
       if (!questionList.find((question) => question.id === page+1)) {
         router.push("/login");
       } else {
