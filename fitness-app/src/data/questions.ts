@@ -1,6 +1,6 @@
 export type Answer = {
   answer: string;
-  additionInfo?: string;
+  additionalInfo?: string;
   inputField?: boolean;
 }
 
@@ -45,13 +45,25 @@ export const questionList: Question[] = [
       }, {
         answer: "No Experience",
       }, {
-        answer: "Additional notes?",
+        answer: "Other: ",
         inputField: true,
       }
     ]
   },
   {
     id: 3,
+    key: "weight",
+    skippable: true,
+    question: "How much do you weigh?",
+    options: [
+      {
+        answer: "Current weight in kg:",
+        inputField: true,
+      }
+    ]
+  },
+  {
+    id: 4,
     key: "weekly_goal",
     question: "How often do you plan to workout?",
     options: [
@@ -69,14 +81,14 @@ export const questionList: Question[] = [
     ]
   }, 
   {
-    id: 4,
+    id: 5,
     key: "available_equipment",
     question: "What type of equipment do you have access to?",
     multiSelect: true,
     options: [
       {
         answer: "Gym Equipment",
-        additionInfo: "Equipment you’d find regularly at a gym: Weights, Racks, Benches, Cable Machines, Bars, Treadmills, Bikes, etc.",
+        additionalInfo: "Equipment you’d find regularly at a gym: Weights, Racks, Benches, Cable Machines, Bars, Treadmills, Bikes, etc.",
       },
       {
         answer: "Home / Bodyweight",
@@ -88,13 +100,13 @@ export const questionList: Question[] = [
     ]
   },
   {
-    id: 5,
+    id: 6,
     key: "diet_limits",
     question: "Do you have any dietary restrictions?",
     options: [
       {
         answer: "Please List: ",
-        additionInfo: "Currently Unavailable",
+        additionalInfo: "Currently Unavailable",
         inputField: true,
       }, 
       {
@@ -103,13 +115,13 @@ export const questionList: Question[] = [
     ]
   }, 
   {
-    id: 6,
+    id: 7,
     key: "notif",
     question: "Enable Push Notifications?",
     options: [
       {
         answer: "Allow Notifications",
-        additionInfo: "Currently Unavailable"
+        additionalInfo: "Currently Unavailable"
       },
       {
         answer: "Not Now",
@@ -117,7 +129,7 @@ export const questionList: Question[] = [
     ]
   }, 
   {
-    id: 7, 
+    id: 8, 
     key: "early_reminder",
     skippable: true,
     question: "How early should we remind you before a workout?",

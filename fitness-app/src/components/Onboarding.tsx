@@ -26,13 +26,13 @@ const Onboarding = ({title, subtitle, children, onBack, onNext, backText, nextTe
         {children}
       </View>
       <View style={styles.bottomContainer}>
-          <Pressable style={[styles.button, styles.backButtonColour]} onPress={onBack ?? (() => router.back())}>
-            <Text style={styles.buttonText}>{backText ?? "Back"}</Text>
-          </Pressable>
-          {onNext && <Pressable style={[styles.button, styles.continueButtonColour, nextDisabled && styles.disabledButton]} onPress={onNext} disabled={nextDisabled}>
-            <Text style={styles.buttonText}>{nextText ?? "Continue"}</Text>
-          </Pressable>}
-        </View>
+        <Pressable style={[styles.button, styles.backButtonColour]} onPress={onBack ?? (() => router.back())}>
+          <Text style={styles.buttonText}>{backText ?? "Back"}</Text>
+        </Pressable>
+        {onNext && <Pressable style={[styles.button, styles.continueButtonColour, nextDisabled && styles.disabledButton]} onPress={onNext} disabled={nextDisabled}>
+          <Text style={styles.buttonText}>{nextText ?? "Continue"}</Text>
+        </Pressable>}
+      </View>
     </SafeAreaView>
   )
 }

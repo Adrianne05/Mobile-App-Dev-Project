@@ -1,4 +1,3 @@
-"use client"
 import { useLocalSearchParams } from "expo-router";
 import { View, Text, StyleSheet, Pressable, TextInput } from "react-native";
 import { questionList } from "@/data/questions";
@@ -16,7 +15,7 @@ const QuestionRoute = ()  => {
   const page = Number(id);
   if (id === "0") {
     return(
-      <Onboarding title="FitQuest is here to help you!" onBack={() => router.push("/start")} onNext={()=> router.push(`/question/${page + 1}`)}>
+      <Onboarding title="FitQuest is here to help you!" onBack={() => router.replace("/start")} onNext={()=> router.push(`/question/${page + 1}`)}>
         <View style={styles.cardContainer}>
           <View style={styles.card}>
             <Text style={styles.cardText}>FitQuest is an application designed to help you with your fitness journey. With the help of AI, we provide you personalized workout plans, along with diet suggestions to help you maintain your goal.</Text>
@@ -44,12 +43,16 @@ const QuestionRoute = ()  => {
           setSelected([]);
         } else {
           setSelected([choice]);
+          setNote("");
         }
       }
     }
 
     const handleNoteChange = (note: string) => {
       setNote(note);
+      if(!questionDetails.multiSelect) {
+        setSelected([]);
+      }
     }
   
     const goNext = () => {
@@ -65,23 +68,26 @@ const QuestionRoute = ()  => {
         onNext={goNext} 
         subtitle={questionDetails.multiSelect ? "Can select multiple" : ""} 
         nextText={questionDetails.skippable && selected.length == 0 ? "Skip" : undefined}
-        nextDisabled={selected.length == 0 && !questionDetails.skippable}
+        nextDisabled={selected.length == 0 && !questionDetails.skippable && note.trim() === ""}
       >
         {questionDetails.options.map((answer) => (
           answer.inputField? (
-            <View style={[styles.card, note !== "" && styles.cardPressed]} key={answer.answer}>
-              <Text style={styles.cardText}>{answer.answer}</Text>
-              {answer.additionInfo ? <Text>{answer.additionInfo}</Text> : undefined}
-              <TextInput 
-                  key={answer.answer}
-                  onChangeText={setNote}
-                  style={styles.inputField}>
-              </TextInput>
-            </View>
+            
+              <View style={[styles.card, note !== "" && styles.cardSelected]} key={answer.answer}>
+                <Text style={styles.cardText}>{answer.answer}</Text>
+                {answer.additionalInfo ? <Text>{answer.additionalInfo}</Text> : undefined}
+                <TextInput 
+                    key={answer.answer}
+                    value={note}
+                    onChangeText={handleNoteChange}
+                    style={styles.inputField}>
+                </TextInput>
+              </View>
+
           ) :
-          <Pressable key={answer.answer} style={[styles.card, selected.includes(answer.answer) && styles.cardPressed]} onPress={() => handleSelect(answer.answer)}>
+          <Pressable key={answer.answer} style={[styles.card, selected.includes(answer.answer) && styles.cardSelected]} onPress={() => handleSelect(answer.answer)}>
               <Text style={styles.cardText}>{answer.answer}</Text>
-              {answer.additionInfo ? <Text>{answer.additionInfo}</Text> : undefined}
+              {answer.additionalInfo ? <Text>{answer.additionalInfo}</Text> : undefined}
           </Pressable>
         ))}
       </Onboarding>
@@ -103,7 +109,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 20,
   },
-  cardPressed: {
+  cardSelected: {
     borderWidth: 3,
     borderColor:"#235A9F",
   },
