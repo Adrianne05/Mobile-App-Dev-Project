@@ -11,10 +11,10 @@ const start = () => {
         </View>
 
         <View style={styles.bottomContainer}>
-          <Pressable onPress={() => router.navigate("/login")} style={[styles.button, {backgroundColor: "#FFF6E7"} ]}>
+          <Pressable onPress={() => router.navigate("/question/0")} style={[styles.button, {backgroundColor: "#FFF6E7"} ]}>
             <Text>Get Started</Text>
           </Pressable>
-          <Pressable onPress={() => router.navigate("/onboarding/1")} style={[styles.button, {backgroundColor:"#E2F1FF"}]}>
+          <Pressable onPress={() => router.navigate("/login")} style={[styles.button, {backgroundColor:"#E2F1FF"}]}>
             <Text>Sign In</Text>
           </Pressable>
         </View>
