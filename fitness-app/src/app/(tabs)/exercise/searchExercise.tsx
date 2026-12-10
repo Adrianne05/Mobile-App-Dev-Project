@@ -18,17 +18,17 @@ export default function searchExercise() {
       onChangeText = {setSearch}/>
 
       {/* results */}
-      {result.map((b) => (
-        <View key = {b.id} style = {styles.card}>
-          <Text style = {styles.name}>{b.name}</Text>
-          <Text style = {styles.description}>
-            {b.category}, {b.equipment}
-          </Text>
-        </View>
-      ))}
+      {search.length > 0 && (
+        result.map((b) => (
+          <View key = {b.id} style = {styles.card}>
+            <Text style = {styles.name}>{b.name}</Text>
+            <Text style = {styles.description}>{b.category}, {b.equipment}</Text>
+          </View>
+        ))
+      )}
 
       {/* no results */}
-      {result.length === 0 && (
+      {search.length > 0 && result.length === 0 && (
         <Text style = {styles.description}>No exercise found</Text>
       )}
     </ScrollView>
