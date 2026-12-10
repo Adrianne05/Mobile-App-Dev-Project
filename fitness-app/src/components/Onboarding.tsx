@@ -21,7 +21,7 @@ const Onboarding = ({title, subtitle, children, onBack, onNext, backText, nextTe
       <View style={styles.centerContainer}>
         <View style={styles.titleCard}>
           <Text style={styles.titleText}>{title}</Text>
-          {subtitle && <Text style={styles.subtitleText}>{subtitle}</Text>}
+          {subtitle ? <Text style={styles.subtitleText}>{subtitle}</Text> : null}
         </View>
         {children}
       </View>

@@ -1,7 +1,7 @@
 export type Answer = {
   answer: string;
   additionInfo?: string;
-  inputField?: string;
+  inputField?: boolean;
 }
 
 export type Question = {
@@ -32,5 +32,22 @@ export const questionList: Question[] = [
       }
     ],
     multiSelect: true,
+  }, 
+  {
+    id: 2,
+    key: "experience",
+    question: "How do you currently feel about your capabilities?",
+    options: [
+       {
+        answer:"Experienced",
+      }, {
+        answer: "Some Experience",
+      }, {
+        answer: "No Experience",
+      }, {
+        answer: "Additional notes?",
+        inputField: true,
+      }
+    ]
   }
 ]

@@ -1,6 +1,6 @@
 "use client"
 import { useLocalSearchParams } from "expo-router";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable, TextInput } from "react-native";
 import { questionList } from "@/data/questions";
 import { router } from "expo-router";
 import Onboarding from "@/components/Onboarding";
@@ -11,6 +11,7 @@ import { useState } from "react";
 const QuestionRoute = ()  => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [selected, setSelected] = useState<string[]>([]);
+  const [note, setNote] = useState("");
 
   const page = Number(id);
   if (id === "0") {
@@ -42,6 +43,11 @@ const QuestionRoute = ()  => {
         setSelected([choice]);
       }
     }
+
+    const handleNoteChange = (note: string) => {
+      setNote(note);
+    }
+
     return (
       <Onboarding 
         title={questionDetails.question} 
@@ -51,6 +57,16 @@ const QuestionRoute = ()  => {
         nextDisabled={selected.length == 0 && !questionDetails.skippable}
       >
         {questionDetails.options.map((answer) => (
+          answer.inputField? (
+            <View style={[styles.card, note !== "" && styles.cardPressed]} key={answer.answer}>
+              <Text style={styles.cardText}>{answer.answer}</Text>
+              <TextInput 
+                  key={answer.answer}
+                  onChangeText={setNote}
+                  style={styles.inputField}>
+              </TextInput>
+            </View>
+          ) :
           <Pressable key={answer.answer} style={[styles.card, selected.includes(answer.answer) && styles.cardPressed]} onPress={() => handleSelect(answer.answer)}>
               <Text style={styles.cardText}>{answer.answer}</Text>
           </Pressable>
@@ -80,6 +96,13 @@ const styles = StyleSheet.create({
   },
   cardText: { 
     fontSize:20,
-    textAlign: "center"
+    // textAlign: "center"
   },
+  inputField: { 
+    backgroundColor: "#FFF",
+    borderWidth: 1,
+    borderRadius: 10,
+    borderColor: "#000",
+    padding: 10,
+  }
 })
