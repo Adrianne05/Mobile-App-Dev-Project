@@ -13,6 +13,7 @@ const QuestionRoute = ()  => {
   const [note, setNote] = useState("");
   const { answers, saveSelection } = useOnboarding();
   const page = Number(id);
+  // Checks to see if coming from Start Screen
   if (id === "0") {
     return(
       <Onboarding title="FitQuest is here to help you!" onBack={() => router.replace("/start")} onNext={()=> router.push(`/question/${page + 1}`)}>
@@ -28,9 +29,11 @@ const QuestionRoute = ()  => {
     )
   } else {
     const questionDetails = questionList.find((question) => question.id === Number(id));
+    // Checks for potential id errors
     if (!questionDetails) return (
       <Onboarding title="Onboarding question not found not found" onBack={() => router.push("/start")} backText="Return to Start"/>
     );
+    // Saves the selected option per page in a use state
     const handleSelect = (choice: string) => {
       if (questionDetails.multiSelect) {
         if(selected.includes(choice)) {
@@ -47,14 +50,14 @@ const QuestionRoute = ()  => {
         }
       }
     }
-
+    // Saves notes in a useState
     const handleNoteChange = (note: string) => {
       setNote(note);
       if(!questionDetails.multiSelect) {
         setSelected([]);
       }
     }
-  
+    // Tries to go to the next screen and saves data in a context
     const goNext = () => {
       if(page !== 0) {
         saveSelection(questionDetails.key, {selected: selected, note})
