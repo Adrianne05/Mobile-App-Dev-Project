@@ -267,7 +267,7 @@ export default function Plan() {
                 <Pressable
                   style={styles.addExerciseButton}
                   onPress={() =>
-                    router.push("/(tabs)/exercises")
+                    router.push("/exercise/searchExercise")
                   }
                 >
                   <Ionicons
