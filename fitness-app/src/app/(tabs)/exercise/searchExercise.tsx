@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View, TextInput, ScrollView } from 'react-native'
+import { StyleSheet, Text, View, TextInput, ScrollView, Pressable} from 'react-native'
 import {useState} from "react";
 import {exercises} from "@/data/exercises";
+import {useSaved} from "@/context/SavedContext";
 
 export default function searchExercise() {
+  const {saved, save} = useSaved();
   const [search, setSearch] = useState("");
   const result = exercises.filter((a) => 
     a.name.toLowerCase().includes(search.toLowerCase())
@@ -23,6 +25,14 @@ export default function searchExercise() {
           <View key = {b.id} style = {styles.card}>
             <Text style = {styles.name}>{b.name}</Text>
             <Text style = {styles.description}>{b.category}, {b.equipment}</Text>
+
+            <Pressable 
+            style = {styles.save} 
+            onPress = {() => save(b)}>
+              <Text style = {styles.saveWorkout}>
+                {saved.find((e) => e.id === b.id) ? "Saved" : "Save"}
+              </Text>
+            </Pressable>
           </View>
         ))
       )}
@@ -53,7 +63,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF5E4",
     borderRadius: 15,
     padding: 10,
-    marginBottom: 10
+    marginBottom: 10,
+    alignItems: "flex-start"
   },
 
   name: {
@@ -64,5 +75,13 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 12,
     color: "#777a81"
+  },
+
+  save: {
+    backgroundColor: "#5a85fd",
+    borderRadius: 10,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    marginTop: 10
   }
 })

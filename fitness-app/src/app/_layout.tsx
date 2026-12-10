@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { AuthProvider, useAuth } from "../context/AuthProvider";
 import { WorkoutProvider } from "../context/WorkoutContext";
+import {SavedProvider} from "@/context/SavedContext";
 
 function RootNavigator() {
   const { session, loading } = useAuth();
@@ -28,7 +29,9 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <WorkoutProvider>
-      <Stack screenOptions={{ headerShown: false }} />
+      <SavedProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+      </SavedProvider>
     </WorkoutProvider>
   );
 }
