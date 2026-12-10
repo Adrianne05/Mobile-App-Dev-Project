@@ -1,8 +1,10 @@
-import { View } from 'react-native';
+import { View, Text } from 'react-native';
 
 const login = () => {
   return (
-    <View>login</View>
+    <View>
+      <Text>login</Text>
+    </View>
   )
 }
 

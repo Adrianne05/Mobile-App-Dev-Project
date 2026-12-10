@@ -50,6 +50,7 @@ const styles = StyleSheet.create({
   centerContainer :{ 
     flex: 2,
     justifyContent:"center",
+    alignSelf: "stretch",
     gap: 10,
   },
   bottomContainer: {

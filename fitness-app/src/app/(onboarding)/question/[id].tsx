@@ -40,18 +40,29 @@ const QuestionRoute = ()  => {
           setSelected([...selected, choice]);
         }
       } else {
-        setSelected([choice]);
+        if (selected.includes(choice)) {
+          setSelected([]);
+        } else {
+          setSelected([choice]);
+        }
       }
     }
 
     const handleNoteChange = (note: string) => {
       setNote(note);
     }
-
+  
+    const goNext = () => {
+      if (!questionList.find((question) => question.id === page+1)) {
+        router.push("/login");
+      } else {
+        router.push(`/question/${page + 1}`);
+      }
+    };
     return (
       <Onboarding 
         title={questionDetails.question} 
-        onNext={()=> router.push(`/question/${page + 1}`)} 
+        onNext={goNext} 
         subtitle={questionDetails.multiSelect ? "Can select multiple" : ""} 
         nextText={questionDetails.skippable && selected.length == 0 ? "Skip" : undefined}
         nextDisabled={selected.length == 0 && !questionDetails.skippable}
@@ -60,6 +71,7 @@ const QuestionRoute = ()  => {
           answer.inputField? (
             <View style={[styles.card, note !== "" && styles.cardPressed]} key={answer.answer}>
               <Text style={styles.cardText}>{answer.answer}</Text>
+              {answer.additionInfo ? <Text>{answer.additionInfo}</Text> : undefined}
               <TextInput 
                   key={answer.answer}
                   onChangeText={setNote}
@@ -69,6 +81,7 @@ const QuestionRoute = ()  => {
           ) :
           <Pressable key={answer.answer} style={[styles.card, selected.includes(answer.answer) && styles.cardPressed]} onPress={() => handleSelect(answer.answer)}>
               <Text style={styles.cardText}>{answer.answer}</Text>
+              {answer.additionInfo ? <Text>{answer.additionInfo}</Text> : undefined}
           </Pressable>
         ))}
       </Onboarding>
